@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
+  <title>TIMEX WORLD | Luxury & Premium Watches – Saheed Nagar, Bhubaneswar</title>
+  <meta name="description" content="TIMEX WORLD – Bhubaneswar's most premium watch destination. Explore 2000+ branded watches including Titan, Timex, Calvin Klein, Fastrack and more at Saheed Nagar. Call: 7436823410"/>
+  <meta name="keywords" content="Timex World, luxury watches Bhubaneswar, premium watches Odisha, Titan watches, Calvin Klein watches, Fastrack watches, Saheed Nagar watches"/>
+  <meta property="og:title" content="TIMEX WORLD | Time, Redefined"/>
+  <meta property="og:description" content="2000+ Branded & Premium Watches in Bhubaneswar. Titan, Timex, Calvin Klein, Fastrack & more."/>
+  <meta property="og:type" content="website"/>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+  <!-- Lenis smooth scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ===== CINEMATIC INTRO OVERLAY ===== -->
+<div id="cinematic-intro" class="cinematic-intro" role="dialog" aria-label="Intro animation">
+
+  <!-- Skip button -->
+  <button id="skip-intro" class="skip-intro" aria-label="Skip intro">SKIP INTRO</button>
+
+  <!-- Particle canvas -->
+  <canvas id="introCanvas" class="intro-canvas" aria-hidden="true"></canvas>
+
+  <!-- Grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Scene 1 & 2: Watch reveal with hands -->
+  <div class="intro-scene" id="introScene">
+    <div class="intro-glow-ring" aria-hidden="true"></div>
+    <div class="intro-watch-container" id="introWatchContainer">
+      <img src="images/hero_watch_titan.jpg" alt="Premium luxury watch" class="intro-watch-img" id="introWatchImg"/>
+      <!-- Glass reflection sweep -->
+      <div class="watch-glass-sweep" id="watchGlassSweep" aria-hidden="true"></div>
+      <!-- Animated SVG hands overlay (approximate alignment for demo) -->
+      <svg class="watch-hands-overlay" id="watchHandsSvg" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <filter id="handGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Hour hand -->
+        <line id="introHourHand" x1="200" y1="200" x2="200" y2="136"
+              stroke="#ffd700" stroke-width="5" stroke-linecap="round"
+              filter="url(#handGlow)" opacity="0"/>
+        <!-- Minute hand -->
+        <line id="introMinuteHand" x1="200" y1="200" x2="200" y2="110"
+              stroke="#fff" stroke-width="3.5" stroke-linecap="round"
+              filter="url(#handGlow)" opacity="0"/>
+        <!-- Second hand -->
+        <line id="introSecondHand" x1="200" y1="224" x2="200" y2="100"
+              stroke="#c9a84c" stroke-width="2" stroke-linecap="round"
+              opacity="0"/>
+        <!-- Center cap -->
+        <circle cx="200" cy="200" r="7" fill="#c9a84c" opacity="0" id="introCenterCap"/>
+        <circle cx="200" cy="200" r="3.5" fill="#080808" opacity="0" id="introCenterInner"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Scene 3: Cinematic animated 3D person silhouette with watch on wrist -->
+  <div class="intro-wrist-scene" id="introWristScene" aria-hidden="true">
+
+    <!-- Ambient radial spotlight behind figure -->
+    <div class="person-spotlight" id="personSpotlight"></div>
+
+    <!-- Full SVG person silhouette -->
+    <svg class="person-svg" id="personSvg" viewBox="0 0 700 750" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <!-- Body gradient: deep charcoal silhouette -->
+        <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#1c1814;stop-opacity:1"/>
+          <stop offset="60%" style="stop-color:#120e09;stop-opacity:1"/>
+          <stop offset="100%" style="stop-color:#0a0806;stop-opacity:1"/>
+        </linearGradient>
+        <!-- Skin-tone for face/hands: warm amber -->
+        <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#3d2010;stop-opacity:1"/>
+          <stop offset="100%" style="stop-color:#251309;stop-opacity:1"/>
+        </linearGradient>
+        <!-- Gold strap gradient -->
+        <linearGradient id="strapGold" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#6b4f1e"/>
+          <stop offset="40%" style="stop-color:#c9a84c"/>
+          <stop offset="70%" style="stop-color:#e4c97a"/>
+          <stop offset="100%" style="stop-color:#c9a84c"/>
+        </linearGradient>
+        <!-- Watch face gradient -->
+        <radialGradient id="watchFaceGrad" cx="50%" cy="40%" r="55%">
+          <stop offset="0%" style="stop-color:#2a2010"/>
+          <stop offset="60%" style="stop-color:#181008"/>
+          <stop offset="100%" style="stop-color:#0a0804"/>
+        </radialGradient>
+        <!-- Gold glow filter -->
+        <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <!-- Soft edge filter for silhouette -->
+        <filter id="bodyGlow" x="-10%" y="-5%" width="120%" height="110%">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <!-- Watch glow -->
+        <filter id="watchGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="10" result="blur"/>
+          <feColorMatrix in="blur" type="matrix"
+            values="0.8 0.65 0.2 0 0
+                    0.7 0.55 0.1 0 0
+                    0   0    0   0 0
+                    0   0    0   0.7 0" result="gold"/>
+          <feMerge><feMergeNode in="gold"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <clipPath id="watchFaceClip">
+          <circle cx="450" cy="370" r="46"/>
+        </clipPath>
+      </defs>
+
+      <!-- ── TORSO / SUIT JACKET ── -->
+      <!-- Main body trapezoid -->
+      <path id="figBody"
+        d="M240,320 Q220,320 200,340 L170,480 Q165,500 180,510
+           L520,510 Q535,500 530,480 L500,340 Q480,320 460,320 Z"
+        fill="url(#bodyGrad)" filter="url(#bodyGlow)" opacity="0"/>
+
+      <!-- Suit lapels (left) -->
+      <path id="figLapelL"
+        d="M300,320 L265,340 L280,430 L350,390 Z"
+        fill="#1a1208" opacity="0"/>
+      <!-- Suit lapels (right) -->
+      <path id="figLapelR"
+        d="M400,320 L435,340 L420,430 L350,390 Z"
+        fill="#1a1208" opacity="0"/>
+      <!-- Shirt / tie strip -->
+      <path id="figTie"
+        d="M345,320 L355,320 L375,430 L350,450 L325,430 Z"
+        fill="#c9a84c" fill-opacity="0.3" opacity="0"/>
+
+      <!-- Suit buttons -->
+      <circle id="figBtn1" cx="350" cy="400" r="3" fill="#c9a84c" fill-opacity="0.5" opacity="0"/>
+      <circle id="figBtn2" cx="350" cy="430" r="3" fill="#c9a84c" fill-opacity="0.5" opacity="0"/>
+      <circle id="figBtn3" cx="350" cy="460" r="3" fill="#c9a84c" fill-opacity="0.5" opacity="0"/>
+
+      <!-- Pocket square -->
+      <path id="figPocket"
+        d="M210,380 L230,380 L228,392 L220,395 L212,392 Z"
+        fill="#c9a84c" fill-opacity="0.6" opacity="0"/>
+
+      <!-- ── NECK ── -->
+      <rect id="figNeck" x="330" y="265" width="40" height="60" rx="12"
+        fill="url(#skinGrad)" opacity="0"/>
+
+      <!-- ── HEAD ── -->
+      <!-- Head shape -->
+      <ellipse id="figHead" cx="350" cy="210" rx="75" ry="90"
+        fill="url(#skinGrad)" filter="url(#bodyGlow)" opacity="0"/>
+
+      <!-- Hair -->
+      <path id="figHair"
+        d="M278,180 Q280,110 350,105 Q420,110 422,180 Q410,140 350,138 Q290,140 278,180 Z"
+        fill="#0e0906" opacity="0"/>
+
+      <!-- Face features -->
+      <!-- Eye left -->
+      <ellipse id="figEyeL" cx="322" cy="205" rx="9" ry="7" fill="#0a0603" opacity="0"/>
+      <ellipse cx="324" cy="203" rx="3" ry="2.5" fill="#c9a84c" fill-opacity="0.5" opacity="0" id="figPupilL"/>
+      <!-- Eye right -->
+      <ellipse id="figEyeR" cx="378" cy="205" rx="9" ry="7" fill="#0a0603" opacity="0"/>
+      <ellipse cx="376" cy="203" rx="3" ry="2.5" fill="#c9a84c" fill-opacity="0.5" opacity="0" id="figPupilR"/>
+      <!-- Eyebrows -->
+      <path id="figBrowL" d="M308,194 Q322,188 336,192" stroke="#1a0e06" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>
+      <path id="figBrowR" d="M364,192 Q378,188 392,194" stroke="#1a0e06" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>
+      <!-- Nose -->
+      <path id="figNose" d="M348,215 Q345,228 342,230 Q350,234 358,230 Q355,228 352,215 Z" fill="#1e0f08" opacity="0"/>
+      <!-- Mouth subtle smile -->
+      <path id="figMouth" d="M332,248 Q350,256 368,248" stroke="#1e0f08" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0"/>
+      <!-- Ear left -->
+      <ellipse id="figEarL" cx="275" cy="215" rx="12" ry="18" fill="url(#skinGrad)" opacity="0"/>
+      <!-- Ear right -->
+      <ellipse id="figEarR" cx="425" cy="215" rx="12" ry="18" fill="url(#skinGrad)" opacity="0"/>
+
+      <!-- ── LEFT ARM (at side) ── -->
+      <path id="figArmL"
+        d="M200,340 Q175,360 168,400 L162,470 Q160,490 172,496 L196,498
+           Q208,498 212,480 L218,400 Z"
+        fill="url(#bodyGrad)" opacity="0"/>
+      <!-- Left hand -->
+      <ellipse id="figHandL" cx="180" cy="500" rx="22" ry="16"
+        fill="url(#skinGrad)" opacity="0"/>
+
+      <!-- ── RIGHT ARM — extended forward (watch arm) ── -->
+      <!-- Upper arm -->
+      <path id="figArmRUpper"
+        d="M500,340 Q540,355 570,380 L590,400
+           Q600,410 595,425 L578,435
+           Q565,440 555,428 L530,405 Q510,390 490,370 Z"
+        fill="url(#bodyGrad)" opacity="0"/>
+      <!-- Forearm + wrist area -->
+      <path id="figArmRFore"
+        d="M590,400 Q620,405 640,400 L660,392
+           Q672,388 675,400 Q678,415 668,422
+           L640,435 Q620,442 600,430 L578,435 Z"
+        fill="url(#skinGrad)" opacity="0"/>
+      <!-- Right hand fingers (open palm slightly) -->
+      <path id="figHandR"
+        d="M668,422 Q685,415 698,408 Q705,404 703,396 Q700,388 692,392
+           L680,402 Q690,395 688,386 Q684,378 676,382 L662,398
+           Q668,390 664,382 Q659,374 651,378 L640,396
+           Q643,388 637,382 Q630,376 622,382 L615,402 Q620,415 630,430 L668,422 Z"
+        fill="url(#skinGrad)" opacity="0"/>
+
+      <!-- Shirt cuff on right wrist -->
+      <rect id="figCuffR" x="590" y="395" width="60" height="22" rx="8"
+        fill="#f0ece4" fill-opacity="0.15" opacity="0"/>
+
+      <!-- ── WATCH (starts offscreen, flies in) ── -->
+      <g id="watchGroup" transform="translate(450,370)" opacity="0">
+
+        <!-- Watch glow halo (behind) -->
+        <circle cx="0" cy="0" r="58"
+          fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-opacity="0.3"
+          filter="url(#watchGlow)"/>
+
+        <!-- STRAP — bottom (goes behind wrist) -->
+        <g id="strapBottom">
+          <!-- Bottom strap segment -->
+          <rect x="-18" y="44" width="36" height="55" rx="6"
+            fill="url(#strapGold)" stroke="#c9a84c" stroke-width="0.5"
+            stroke-dasharray="200" stroke-dashoffset="200" id="strapBotPath"/>
+          <!-- Strap buckle holes -->
+          <rect x="-4" y="70" width="8" height="3" rx="1.5" fill="#0a0806" fill-opacity="0.6"/>
+          <rect x="-4" y="78" width="8" height="3" rx="1.5" fill="#0a0806" fill-opacity="0.6"/>
+          <rect x="-4" y="86" width="8" height="3" rx="1.5" fill="#0a0806" fill-opacity="0.6"/>
+        </g>
+
+        <!-- CASE (watch body) -->
+        <g id="watchCase">
+          <!-- Case shadow -->
+          <ellipse cx="2" cy="4" rx="52" ry="52" fill="rgba(0,0,0,0.5)"/>
+          <!-- Main case -->
+          <circle cx="0" cy="0" r="50"
+            fill="url(#strapGold)" stroke="#e4c97a" stroke-width="2"/>
+          <!-- Bezel ring -->
+          <circle cx="0" cy="0" r="46"
+            fill="#0a0806" stroke="#c9a84c" stroke-width="1"/>
+          <!-- Inner dial ring -->
+          <circle cx="0" cy="0" r="42"
+            fill="url(#watchFaceGrad)"/>
+
+          <!-- Dial texture (subtle lines) -->
+          <g stroke="#c9a84c" stroke-width="0.4" stroke-opacity="0.25">
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(0)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(30)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(60)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(90)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(120)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(150)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(180)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(210)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(240)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(270)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(300)"/>
+            <line x1="0" y1="-38" x2="0" y2="-32" transform="rotate(330)"/>
+          </g>
+
+          <!-- Hour markers (major) -->
+          <g fill="#c9a84c" filter="url(#goldGlow)">
+            <rect x="-3" y="-36" width="6" height="9" rx="1.5" transform="rotate(0)"/>
+            <rect x="-3" y="-36" width="6" height="9" rx="1.5" transform="rotate(90)"/>
+            <rect x="-3" y="-36" width="6" height="9" rx="1.5" transform="rotate(180)"/>
+            <rect x="-3" y="-36" width="6" height="9" rx="1.5" transform="rotate(270)"/>
+          </g>
+          <!-- Minor markers -->
+          <g fill="#c9a84c" fill-opacity="0.5">
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(30)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(60)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(120)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(150)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(210)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(240)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(300)"/>
+            <rect x="-1.5" y="-36" width="3" height="5" rx="1" transform="rotate(330)"/>
+          </g>
+
+          <!-- Brand text on dial -->
+          <text x="0" y="-14" text-anchor="middle" fill="#c9a84c"
+            font-size="4.5" font-family="Cormorant Garamond, serif"
+            letter-spacing="2" opacity="0.9">TIMEX WORLD</text>
+          <text x="0" y="-8" text-anchor="middle" fill="#c9a84c"
+            font-size="2.8" font-family="Outfit, sans-serif"
+            letter-spacing="1" opacity="0.5">BHUBANESWAR</text>
+
+          <!-- Animated watch hands -->
+          <!-- Hour hand -->
+          <line id="personHourHand" x1="0" y1="4" x2="0" y2="-24"
+            stroke="#f0ece4" stroke-width="3.5" stroke-linecap="round"
+            filter="url(#goldGlow)"/>
+          <!-- Minute hand -->
+          <line id="personMinuteHand" x1="0" y1="5" x2="0" y2="-32"
+            stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"
+            filter="url(#goldGlow)"/>
+          <!-- Second hand -->
+          <line id="personSecondHand" x1="0" y1="9" x2="0" y2="-34"
+            stroke="#e63946" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Crown pin -->
+          <rect x="48" y="-5" width="10" height="10" rx="2"
+            fill="#c9a84c" stroke="#e4c97a" stroke-width="0.5"/>
+          <!-- Center jewel -->
+          <circle cx="0" cy="0" r="5" fill="#c9a84c" filter="url(#goldGlow)"/>
+          <circle cx="0" cy="0" r="2.5" fill="#0a0806"/>
+
+          <!-- Glass reflection sweep -->
+          <ellipse cx="-10" cy="-14" rx="18" ry="12"
+            fill="rgba(255,255,255,0.07)" transform="rotate(-30)"/>
+
+          <!-- Crystal (sapphire glass) edge -->
+          <circle cx="0" cy="0" r="42"
+            fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+        </g>
+
+        <!-- STRAP — top (over wrist) -->
+        <g id="strapTop">
+          <rect x="-18" y="-99" width="36" height="55" rx="6"
+            fill="url(#strapGold)" stroke="#c9a84c" stroke-width="0.5"
+            stroke-dasharray="200" stroke-dashoffset="200" id="strapTopPath"/>
+          <!-- Clasp / buckle detail -->
+          <rect x="-10" y="-78" width="20" height="8" rx="3"
+            fill="#c9a84c" stroke="#e4c97a" stroke-width="0.5"/>
+          <rect x="-4" y="-76" width="8" height="4" rx="1" fill="#0a0806"/>
+          <!-- Buckle pin -->
+          <line x1="0" y1="-76" x2="0" y2="-72" stroke="#e4c97a" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+
+      </g><!-- end watchGroup -->
+
+      <!-- Gold light rays (animate on watch snap) -->
+      <g id="lightRays" opacity="0" transform="translate(450,370)">
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="4 8"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4 8" transform="rotate(45)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="4 8" transform="rotate(90)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4 8" transform="rotate(135)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="4 8" transform="rotate(180)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4 8" transform="rotate(225)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.4" stroke-dasharray="4 8" transform="rotate(270)"/>
+        <line x1="0" y1="0" x2="0" y2="-120" stroke="#c9a84c" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="4 8" transform="rotate(315)"/>
+      </g>
+
+      <!-- Sparkle dots around watch on snap -->
+      <g id="snapSparkles" opacity="0">
+        <circle cx="510" cy="310" r="3" fill="#e4c97a"/>
+        <circle cx="530" cy="340" r="2" fill="#c9a84c"/>
+        <circle cx="490" cy="330" r="2.5" fill="#e4c97a"/>
+        <circle cx="515" cy="420" r="2" fill="#c9a84c"/>
+        <circle cx="490" cy="410" r="3" fill="#e4c97a"/>
+        <circle cx="535" cy="405" r="2" fill="#c9a84c"/>
+      </g>
+
+    </svg>
+
+    <!-- Cinematic label below person -->
+    <div class="person-scene-label" id="personSceneLabel">
+      <span class="psl-line"></span>
+      <span class="psl-text">YOUR WRIST. YOUR STYLE.</span>
+      <span class="psl-line"></span>
+    </div>
+
+  </div>
+
+  <!-- Scene 4: Brand reveal -->
+  <div class="intro-brand-reveal" id="introBrandReveal">
+    <div class="brand-reveal-inner">
+      <div class="brand-logo-chars" id="brandLogoChars" aria-label="TIMEX WORLD"></div>
+      <div class="brand-tagline-wrap" id="brandTaglineWrap">
+        <div class="brand-tagline" id="brandTagline">TIME, REDEFINED.</div>
+      </div>
+      <div class="brand-subheading" id="brandSubheading">
+        Discover 2000+ Branded &amp; Premium Watches in Bhubaneswar.
+      </div>
+      <div class="brand-cta-row" id="brandCtaRow">
+        <a href="#collection-section" class="intro-btn intro-btn-gold magnetic-btn" id="introExploreBtn">
+          EXPLORE COLLECTION
+        </a>
+        <a href="https://maps.google.com/?q=Saheed+Nagar+Bhubaneswar" target="_blank" rel="noopener" class="intro-btn intro-btn-outline magnetic-btn" id="introVisitBtn">
+          VISIT STORE
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 5: Glass wipe transition -->
+  <div class="intro-glass-wipe" id="introGlassWipe" aria-hidden="true"></div>
+</div>
+
+<!-- ===== CUSTOM CURSOR ===== -->
+<div class="custom-cursor" id="cursor" aria-hidden="true"></div>
+<div class="custom-cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- ===== PARTICLE CANVAS (homepage) ===== -->
+<canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <a href="#hero" class="nav-logo" id="navLogo" aria-label="TIMEX WORLD — Home">
+    <div class="nav-logo-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nav-logo-text">TIMEX WORLD</div>
+      <div class="nav-logo-sub">Saheed Nagar · Bhubaneswar</div>
+    </div>
+  </a>
+
+  <div class="nav-links" id="navLinks">
+    <a href="#hero" class="nav-link" data-nav="home">HOME</a>
+    <a href="#collection-section" class="nav-link" data-nav="collection">COLLECTION</a>
+    <a href="#brands-section" class="nav-link" data-nav="brands">BRANDS</a>
+    <a href="#premium-section" class="nav-link" data-nav="premium">PREMIUM</a>
+    <a href="#about-section" class="nav-link" data-nav="about">ABOUT</a>
+    <a href="#contact-section" class="nav-link" data-nav="contact">CONTACT</a>
+  </div>
+
+  <div class="nav-right">
+    <button class="nav-icon-btn" id="searchToggle" aria-label="Toggle search" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </button>
+    <a href="#collection-section" class="nav-icon-btn" aria-label="View collection">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+    </a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Search Panel -->
+<div class="search-panel" id="searchPanel" role="search" aria-label="Search watches">
+  <div class="search-panel-inner">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search by brand, model, name…" autocomplete="off" aria-label="Search watches"/>
+    <button class="search-close" id="searchClose" aria-label="Close search">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="search-results" id="searchResults" aria-live="polite"></div>
+</div>
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- ===== HERO ===== -->
+<section id="hero" class="hero-section" aria-label="Hero banner">
+  <div class="hero-bg" id="heroBg">
+    <img src="images/hero_watch_titan.jpg" alt="TIMEX WORLD premium watch collection – Bhubaneswar" class="hero-bg-img" id="heroBgImg" loading="eager"/>
+    <div class="hero-overlay"></div>
+    <div class="hero-vignette"></div>
+  </div>
+
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow" id="heroEyebrow">
+      <span class="eyebrow-line"></span>
+      <span class="eyebrow-text">Bhubaneswar's Finest Watch Destination</span>
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="hero-title" id="heroTitle">
+      <span class="hero-title-line" id="heroLine1">TIME,</span>
+      <span class="hero-title-line hero-title-gold" id="heroLine2">REDEFINED.</span>
+    </h1>
+    <p class="hero-subtitle" id="heroSubtitle">
+      Discover 2000+ Branded &amp; Premium Watches<br/>at Saheed Nagar, Bhubaneswar.
+    </p>
+    <div class="hero-actions" id="heroActions">
+      <a href="#collection-section" class="btn-primary magnetic-btn" id="heroExploreBtn">
+        <span>EXPLORE COLLECTION</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="https://maps.google.com/?q=Saheed+Nagar+Bhubaneswar" target="_blank" rel="noopener" class="btn-outline magnetic-btn" id="heroVisitBtn">
+        <span>VISIT STORE</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator" id="scrollIndicator" aria-label="Scroll down to explore">
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <span class="scroll-text">SCROLL TO DISCOVER</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- ===== MARQUEE TICKER ===== -->
+<div class="ticker-wrapper" aria-hidden="true">
+  <div class="ticker-track">
+    <span>✦ TIMEX WORLD</span><span>✦ TITAN</span><span>✦ TIMEX</span>
+    <span>✦ CALVIN KLEIN</span><span>✦ FASTRACK</span><span>✦ 2000+ WATCHES</span>
+    <span>✦ SAHEED NAGAR · BHUBANESWAR</span><span>✦ CALL 7436823410</span>
+    <span>✦ TIMEX WORLD</span><span>✦ TITAN</span><span>✦ TIMEX</span>
+    <span>✦ CALVIN KLEIN</span><span>✦ FASTRACK</span><span>✦ 2000+ WATCHES</span>
+    <span>✦ SAHEED NAGAR · BHUBANESWAR</span><span>✦ CALL 7436823410</span>
+  </div>
+</div>
+
+<!-- ===== STATS SECTION ===== -->
+<section class="stats-section" aria-label="Store statistics">
+  <div class="stats-inner">
+    <div class="stat-item" id="stat1">
+      <div class="stat-number" data-target="2000" id="statNum1">0</div>
+      <div class="stat-plus">+</div>
+      <div class="stat-label">Watches In Store</div>
+    </div>
+    <div class="stat-divider" aria-hidden="true"></div>
+    <div class="stat-item" id="stat2">
+      <div class="stat-number" data-target="5" id="statNum2">0</div>
+      <div class="stat-plus">+</div>
+      <div class="stat-label">Major Brands</div>
+    </div>
+    <div class="stat-divider" aria-hidden="true"></div>
+    <div class="stat-item" id="stat3">
+      <div class="stat-number" data-target="10" id="statNum3">0</div>
+      <div class="stat-plus">+</div>
+      <div class="stat-label">Years Of Trust</div>
+    </div>
+    <div class="stat-divider" aria-hidden="true"></div>
+    <div class="stat-item" id="stat4">
+      <div class="stat-number" data-target="5000" id="statNum4">0</div>
+      <div class="stat-plus">+</div>
+      <div class="stat-label">Happy Customers</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BRANDS SECTION ===== -->
+<section id="brands-section" class="brands-section" aria-label="Watch brands">
+  <div class="section-header" id="brandsHeader">
+    <div class="section-eyebrow">Our Curated Selection</div>
+    <h2 class="section-title">TIME FROM THE<br/><em>WORLD'S BEST BRANDS</em></h2>
+    <p class="section-subtitle">Premium timepieces from globally renowned manufacturers, handpicked for Bhubaneswar.</p>
+  </div>
+
+  <div class="brands-grid" id="brandsGrid">
+    <div class="brand-card tilt-card" id="brandCardTitan" tabindex="0" role="article" aria-label="Titan watches">
+      <div class="brand-card-img-wrap">
+        <img src="images/hero_watch_titan.jpg" alt="Titan luxury watches" class="brand-card-img" loading="lazy"/>
+        <div class="brand-card-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="brand-card-body">
+        <div class="brand-card-name">TITAN</div>
+        <div class="brand-card-desc">India's most iconic watchmaker. Elegance, precision, and timeless craftsmanship.</div>
+        <a href="#collection-section" class="brand-card-btn">Explore Titan →</a>
+      </div>
+    </div>
+
+    <div class="brand-card tilt-card" id="brandCardTimex" tabindex="0" role="article" aria-label="Timex watches">
+      <div class="brand-card-img-wrap">
+        <img src="images/timex_classic_watch.jpg" alt="Timex classic watches" class="brand-card-img" loading="lazy"/>
+        <div class="brand-card-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="brand-card-body">
+        <div class="brand-card-name">TIMEX</div>
+        <div class="brand-card-desc">American heritage since 1854. Durable, stylish, and built to outlast every moment.</div>
+        <a href="#collection-section" class="brand-card-btn">Explore Timex →</a>
+      </div>
+    </div>
+
+    <div class="brand-card tilt-card" id="brandCardCalvin" tabindex="0" role="article" aria-label="Calvin Klein watches">
+      <div class="brand-card-img-wrap">
+        <img src="images/timex_ladies_watch.jpg" alt="Calvin Klein premium watches" class="brand-card-img" loading="lazy"/>
+        <div class="brand-card-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="brand-card-body">
+        <div class="brand-card-name">CALVIN KLEIN</div>
+        <div class="brand-card-desc">Swiss-made minimalist luxury. The perfect marriage of fashion and function.</div>
+        <a href="#collection-section" class="brand-card-btn">Explore CK →</a>
+      </div>
+    </div>
+
+    <div class="brand-card tilt-card" id="brandCardFastrack" tabindex="0" role="article" aria-label="Fastrack watches">
+      <div class="brand-card-img-wrap">
+        <img src="images/fastrack_watch.jpg" alt="Fastrack sport watches" class="brand-card-img" loading="lazy"/>
+        <div class="brand-card-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="brand-card-body">
+        <div class="brand-card-name">FASTRACK</div>
+        <div class="brand-card-desc">Bold, vibrant, and unapologetically youthful. Wear your attitude on your wrist.</div>
+        <a href="#collection-section" class="brand-card-btn">Explore Fastrack →</a>
+      </div>
+    </div>
+
+    <div class="brand-card tilt-card brand-card-premium" id="brandCardPremium" tabindex="0" role="article" aria-label="Premium collection">
+      <div class="brand-card-img-wrap">
+        <img src="images/raga_watch.jpg" alt="Premium luxury watch collection" class="brand-card-img" loading="lazy"/>
+        <div class="brand-card-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="brand-card-body">
+        <div class="brand-card-name">PREMIUM COLLECTION</div>
+        <div class="brand-card-desc">Handpicked luxury and statement pieces for those who demand the extraordinary.</div>
+        <a href="#premium-section" class="brand-card-btn">Explore Premium →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COLLECTION SECTION ===== -->
+<section id="collection-section" class="collection-section" aria-label="Watch collection">
+  <div class="section-header" id="collectionHeader">
+    <div class="section-eyebrow">2000+ Timepieces</div>
+    <h2 class="section-title">DISCOVER YOUR<br/><em>PERFECT TIMEPIECE</em></h2>
+    <p class="section-subtitle">Every watch has a story. Find yours.</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar" id="filterBar" role="group" aria-label="Filter watches">
+    <button class="filter-btn active" data-filter="all" id="filterAll">All</button>
+    <button class="filter-btn" data-filter="titan" id="filterTitan">Titan</button>
+    <button class="filter-btn" data-filter="timex" id="filterTimex">Timex</button>
+    <button class="filter-btn" data-filter="fastrack" id="filterFastrack">Fastrack</button>
+    <button class="filter-btn" data-filter="premium" id="filterPremium">Premium</button>
+    <button class="filter-btn" data-filter="men" id="filterMen">Men's</button>
+    <button class="filter-btn" data-filter="women" id="filterWomen">Women's</button>
+    <button class="filter-btn" data-filter="couple" id="filterCouple">Couple</button>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid" id="productsGrid" aria-label="Product listings" role="list"></div>
+
+  <!-- Product Modal -->
+  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Product details" style="display:none;">
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="modal-inner">
+      <button class="modal-close" id="modalClose" aria-label="Close product details">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PREMIUM SECTION ===== -->
+<section id="premium-section" class="premium-section" aria-label="Premium watch collection">
+  <div class="premium-pinned" id="premiumPinned">
+    <div class="premium-image-col">
+      <div class="premium-img-wrap" id="premiumImgWrap">
+        <img src="images/raga_watch.jpg" alt="Premium luxury watch collection – TIMEX WORLD" class="premium-img" loading="lazy"/>
+        <div class="premium-img-glow" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="premium-text-col" id="premiumTextCol">
+      <div class="section-eyebrow">The Premium Edit</div>
+      <h2 class="premium-title">YOUR WRIST.<br/><em>YOUR LEGACY.</em></h2>
+      <p class="premium-desc">
+        For those who believe every second deserves to be extraordinary.<br/><br/>
+        Our premium curated collection features statement timepieces that transcend mere timekeeping — they are crafted expressions of who you are.
+      </p>
+      <div class="premium-features">
+        <div class="pf-item">
+          <div class="pf-icon" aria-hidden="true">◆</div>
+          <div class="pf-text">Handpicked Luxury Pieces</div>
+        </div>
+        <div class="pf-item">
+          <div class="pf-icon" aria-hidden="true">◆</div>
+          <div class="pf-text">Exclusive Designs</div>
+        </div>
+        <div class="pf-item">
+          <div class="pf-icon" aria-hidden="true">◆</div>
+          <div class="pf-text">Authentic Guarantee</div>
+        </div>
+      </div>
+      <a href="#collection-section" class="btn-primary magnetic-btn" id="premiumExploreBtn">
+        <span>EXPLORE PREMIUM</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES SECTION ===== -->
+<section id="categories-section" class="categories-section" aria-label="Watch categories">
+  <div class="section-header" id="catsHeader">
+    <div class="section-eyebrow">Browse By Category</div>
+    <h2 class="section-title">CRAFTED FOR<br/><em>EVERY SECOND</em></h2>
+  </div>
+  <div class="categories-grid" id="catsGrid">
+    <div class="cat-tile" data-filter="men" tabindex="0" role="button" aria-label="Men's watches">
+      <img src="images/timex_classic_watch.jpg" alt="Men's watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">MEN'S</div>
+    </div>
+    <div class="cat-tile" data-filter="women" tabindex="0" role="button" aria-label="Women's watches">
+      <img src="images/raga_watch.jpg" alt="Women's watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">WOMEN'S</div>
+    </div>
+    <div class="cat-tile" data-filter="premium" tabindex="0" role="button" aria-label="Premium watches">
+      <img src="images/hero_watch_titan.jpg" alt="Premium watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">PREMIUM</div>
+    </div>
+    <div class="cat-tile" data-filter="sport" tabindex="0" role="button" aria-label="Sport and chronograph watches">
+      <img src="images/fastrack_watch.jpg" alt="Sport watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">SPORT</div>
+    </div>
+    <div class="cat-tile" data-filter="formal" tabindex="0" role="button" aria-label="Formal watches">
+      <img src="images/timex_hero_banner.jpg" alt="Formal watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">FORMAL</div>
+    </div>
+    <div class="cat-tile" data-filter="couple" tabindex="0" role="button" aria-label="Couple watches">
+      <img src="images/watch_collection.jpg" alt="Couple watches" class="cat-img" loading="lazy"/>
+      <div class="cat-overlay"></div>
+      <div class="cat-label">COUPLE</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about-section" class="about-section" aria-label="About TIMEX WORLD">
+  <div class="about-grid">
+    <div class="about-img-col" id="aboutImgCol">
+      <div class="about-img-wrap">
+        <img src="images/store_interior.jpg" alt="TIMEX WORLD store interior at Saheed Nagar Bhubaneswar" class="about-img" loading="lazy"/>
+        <div class="about-badge">
+          <div class="ab-number">2000+</div>
+          <div class="ab-label">Premium Watches</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-text-col" id="aboutTextCol">
+      <div class="section-eyebrow">Our Story</div>
+      <h2 class="section-title about-title">WHERE TIME<br/><em>MEETS STYLE</em></h2>
+      <p class="about-desc">
+        TIMEX WORLD is Bhubaneswar's premier destination for premium and branded timepieces. Founded by <strong>Priti Ranjan Mohanty</strong>, our store at Saheed Nagar has been serving watch enthusiasts across Odisha with an unparalleled selection of authentic timepieces.
+      </p>
+      <p class="about-desc">
+        With over 2000 watches spanning from everyday essentials to luxury statement pieces, we bring the world's finest brands directly to your wrist — all under one exquisite roof.
+      </p>
+      <div class="about-details">
+        <div class="ad-item">
+          <div class="ad-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ad-label">Location</div>
+            <div class="ad-value">Saheed Nagar, Bhubaneswar – 751030</div>
+          </div>
+        </div>
+        <div class="ad-item">
+          <div class="ad-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1.26h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ad-label">Phone</div>
+            <div class="ad-value"><a href="tel:7436823410">+91 7436823410</a></div>
+          </div>
+        </div>
+        <div class="ad-item">
+          <div class="ad-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ad-label">Email</div>
+            <div class="ad-value"><a href="mailto:ankitamohanty1550@gmail.com">ankitamohanty1550@gmail.com</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INSTAGRAM SECTION ===== -->
+<section class="instagram-section" aria-label="Follow us on Instagram">
+  <div class="ig-inner">
+    <div class="section-eyebrow">@the_titan_world</div>
+    <h2 class="section-title ig-title">FOLLOW OUR<br/><em>WATCH WORLD</em></h2>
+    <p class="ig-desc">Join our growing community of watch lovers on Instagram. Get first looks at new arrivals, exclusive offers, and timepiece stories.</p>
+    <div class="ig-gallery" id="igGallery" aria-label="Instagram gallery">
+      <div class="ig-tile" style="background-image:url('images/hero_watch_titan.jpg')" role="img" aria-label="Titan watch Instagram post"></div>
+      <div class="ig-tile" style="background-image:url('images/timex_classic_watch.jpg')" role="img" aria-label="Timex watch Instagram post"></div>
+      <div class="ig-tile" style="background-image:url('images/raga_watch.jpg')" role="img" aria-label="Raga watch Instagram post"></div>
+      <div class="ig-tile" style="background-image:url('images/fastrack_watch.jpg')" role="img" aria-label="Fastrack watch Instagram post"></div>
+      <div class="ig-tile" style="background-image:url('images/timex_ladies_watch.jpg')" role="img" aria-label="Ladies watch Instagram post"></div>
+      <div class="ig-tile" style="background-image:url('images/timex_sport_watch.jpg')" role="img" aria-label="Sport watch Instagram post"></div>
+    </div>
+    <a href="https://www.instagram.com/the_titan_world" target="_blank" rel="noopener" class="btn-primary magnetic-btn" id="igFollowBtn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      <span>FOLLOW ON INSTAGRAM</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== CONTACT SECTION ===== -->
+<section id="contact-section" class="contact-section" aria-label="Contact TIMEX WORLD">
+  <div class="contact-grid">
+    <div class="contact-info-col" id="contactInfoCol">
+      <div class="section-eyebrow">Come Experience Time In Person</div>
+      <h2 class="section-title contact-title">TIMEX WORLD</h2>
+      <div class="contact-address">
+        <p>Saheed Nagar, Bhubaneswar</p>
+        <p>Odisha – 751030</p>
+      </div>
+
+      <div class="contact-cards">
+        <a href="tel:7436823410" class="contact-card" id="callStoreBtn" aria-label="Call TIMEX WORLD">
+          <div class="cc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1.26h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div class="cc-content">
+            <div class="cc-label">Call Store</div>
+            <div class="cc-value">+91 7436823410</div>
+          </div>
+          <div class="cc-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="mailto:ankitamohanty1550@gmail.com" class="contact-card" id="emailBtn" aria-label="Email TIMEX WORLD">
+          <div class="cc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div class="cc-content">
+            <div class="cc-label">Email Us</div>
+            <div class="cc-value">ankitamohanty1550@gmail.com</div>
+          </div>
+          <div class="cc-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="https://www.instagram.com/the_titan_world" target="_blank" rel="noopener" class="contact-card" id="instaBtn" aria-label="TIMEX WORLD on Instagram">
+          <div class="cc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+          </div>
+          <div class="cc-content">
+            <div class="cc-label">Instagram</div>
+            <div class="cc-value">@the_titan_world</div>
+          </div>
+          <div class="cc-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="https://maps.google.com/?q=Saheed+Nagar+Bhubaneswar+Odisha" target="_blank" rel="noopener" class="contact-card" id="directionsBtn" aria-label="Get directions to TIMEX WORLD">
+          <div class="cc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+          </div>
+          <div class="cc-content">
+            <div class="cc-label">Get Directions</div>
+            <div class="cc-value">Saheed Nagar, Bhubaneswar</div>
+          </div>
+          <div class="cc-arrow" aria-hidden="true">→</div>
+        </a>
+      </div>
+
+      <div class="owner-card" id="ownerCard">
+        <div class="owner-avatar" aria-hidden="true">
+          <svg viewBox="0 0 60 60" width="60" height="60" fill="none">
+            <circle cx="30" cy="30" r="30" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+            <circle cx="30" cy="24" r="9" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+            <path d="M12,52 Q12,38 30,38 Q48,38 48,52" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <div class="owner-info">
+          <div class="owner-name">Priti Ranjan Mohanty</div>
+          <div class="owner-title">Owner & Watch Curator, TIMEX WORLD</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-map-col" id="contactMapCol">
+      <div class="map-container" id="mapContainer">
+        <iframe
+          title="TIMEX WORLD location map – Saheed Nagar, Bhubaneswar"
+          src="https://maps.google.com/maps?q=Saheed+Nagar+Bhubaneswar+Odisha+751030&output=embed&z=15"
+          class="map-iframe"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+        <div class="map-overlay-badge">
+          <div class="mob-badge-name">TIMEX WORLD</div>
+          <div class="mob-badge-addr">Saheed Nagar, Bhubaneswar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" role="contentinfo" aria-label="Footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#c9a84c" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>TIMEX WORLD</span>
+      </div>
+      <p class="footer-tagline">Branded &amp; Premium Watches<br/>in Bhubaneswar</p>
+      <div class="footer-socials">
+        <a href="https://www.instagram.com/the_titan_world" target="_blank" rel="noopener" class="footer-social-btn" aria-label="TIMEX WORLD on Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+        <a href="tel:7436823410" class="footer-social-btn" aria-label="Call TIMEX WORLD">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1.26h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+        <a href="mailto:ankitamohanty1550@gmail.com" class="footer-social-btn" aria-label="Email TIMEX WORLD">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <div class="footer-nav-col">
+        <div class="footer-nav-title">Navigate</div>
+        <a href="#hero" class="footer-nav-link">Home</a>
+        <a href="#collection-section" class="footer-nav-link">Collection</a>
+        <a href="#brands-section" class="footer-nav-link">Brands</a>
+        <a href="#premium-section" class="footer-nav-link">Premium</a>
+      </div>
+      <div class="footer-nav-col">
+        <div class="footer-nav-title">Shop By</div>
+        <a href="#collection-section" class="footer-nav-link">Men's Watches</a>
+        <a href="#collection-section" class="footer-nav-link">Women's Watches</a>
+        <a href="#collection-section" class="footer-nav-link">Couple Sets</a>
+        <a href="#collection-section" class="footer-nav-link">Sport Watches</a>
+      </div>
+      <div class="footer-nav-col">
+        <div class="footer-nav-title">Contact</div>
+        <a href="#contact-section" class="footer-nav-link">About Us</a>
+        <a href="tel:7436823410" class="footer-nav-link">+91 7436823410</a>
+        <a href="mailto:ankitamohanty1550@gmail.com" class="footer-nav-link">Email Us</a>
+        <a href="https://maps.google.com/?q=Saheed+Nagar+Bhubaneswar" target="_blank" rel="noopener" class="footer-nav-link">Get Directions</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-text">© 2026 TIMEX WORLD. All Rights Reserved.</div>
+    <div class="footer-bottom-right">Saheed Nagar, Bhubaneswar, Odisha – 751030</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
